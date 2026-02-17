@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>التقويم الفاطمي الإسماعيلي | Fatimi Ismaili Calendar</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@300;400;600;700;800;900&family=Scheherazade+New:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <!-- شاشة التحميل -->
+    <div id="loading-screen" class="loading-screen">
+        <div class="loading-content">
+            <div class="crescent-loader">
+                <div class="crescent"></div>
+                <div class="stars">
+                    <span></span><span></span><span></span>
+                    <span></span><span></span><span></span>
+                    <span></span><span></span>
+                </div>
+            </div>
+            <h2 class="loading-text" data-i18n="loading">جارٍ تحميل التقويم الفاطمي...</h2>
+            <div class="loading-bar"><div class="loading-progress"></div></div>
+        </div>
+    </div>
+
+    <!-- الشريط العلوي -->
+    <header class="main-header">
+        <div class="header-pattern"></div>
+        <div class="header-content">
+            <div class="header-top">
+                <div class="logo-section">
+                    <div class="logo-icon">
+                        <svg viewBox="0 0 100 100" class="islamic-star">
+                            <polygon points="50,5 61,35 95,35 68,55 79,85 50,68 21,85 32,55 5,35 39,35" fill="currentColor"/>
+                        </svg>
+                    </div>
+                    <div class="logo-text">
+                        <h1 data-i18n="appTitle">التقويم الفاطمي الإسماعيلي</h1>
+                        <p data-i18n="appSubtitle">السنة الهجرية الفاطمية</p>
+                    </div>
+                </div>
+                <div class="header-controls">
+                    <button class="control-btn" id="btn-lang" title="Language">
+                        <i class="fas fa-language"></i>
+                        <span id="lang-label">EN</span>
+                    </button>
+                    <button class="control-btn" id="btn-settings" title="Settings">
+                        <i class="fas fa-cog"></i>
+                    </button>
+                    <button class="control-btn" id="btn-location" title="Location">
+                        <i class="fas fa-map-marker-alt"></i>
+                    </button>
+                </div>
+            </div>
+            <!-- شريط المعلومات -->
+            <div class="info-bar">
+                <div class="info-item">
+                    <i class="fas fa-calendar-alt"></i>
+                    <span id="today-hijri" class="info-value"></span>
+                </div>
+                <div class="info-item">
+                    <i class="fas fa-calendar-day"></i>
+                    <span id="today-gregorian" class="info-value"></span>
+                </div>
+                <div class="info-item">
+                    <i class="fas fa-map-marker-alt"></i>
+                    <span id="current-location" class="info-value" data-i18n="detectingLocation">جارٍ تحديد الموقع...</span>
+                </div>
+                <div class="info-item calc-method-display">
+                    <i class="fas fa-calculator"></i>
+                    <span id="current-method" class="info-value" data-i18n="fatimMethod">المعيار الفاطمي</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- التنقل الرئيسي -->
+    <nav class="main-nav">
+        <div class="nav-content">
+            <button class="nav-btn active" data-view="calendar">
+                <i class="fas fa-calendar-alt"></i>
+                <span data-i18n="navCalendar">التقويم</span>
+            </button>
+            <button class="nav-btn" data-view="ramadan">
+                <i class="fas fa-moon"></i>
+                <span data-i18n="navRamadan">إمساكية رمضان</span>
+            </button>
+            <button class="nav-btn" data-view="prayer">
+                <i class="fas fa-mosque"></i>
+                <span data-i18n="navPrayer">أوقات الصلاة</span>
+            </button>
+            <button class="nav-btn" data-view="events">
+                <i class="fas fa-star"></i>
+                <span data-i18n="navEvents">المناسبات</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- المحتوى الرئيسي -->
+    <main class="main-content">
+
+        <!-- ===== قسم التقويم ===== -->
+        <section id="view-calendar" class="view-section active">
+            <div class="section-header">
+                <div class="calendar-nav">
+                    <button class="nav-arrow" id="prev-month"><i class="fas fa-chevron-right"></i></button>
+                    <div class="month-year-display">
+                        <h2 id="calendar-month-name"></h2>
+                        <span id="calendar-year-hijri" class="year-badge"></span>
+                        <span id="calendar-year-greg" class="year-badge greg"></span>
+                    </div>
+                    <button class="nav-arrow" id="next-month"><i class="fas fa-chevron-left"></i></button>
+                </div>
+                <div class="view-toggle">
+                    <button class="toggle-btn active" data-calendar-view="monthly">
+                        <i class="fas fa-th"></i>
+                        <span data-i18n="monthly">شهري</span>
+                    </button>
+                    <button class="toggle-btn" data-calendar-view="yearly">
+                        <i class="fas fa-th-list"></i>
+                        <span data-i18n="yearly">سنوي</span>
+                    </button>
+                    <button class="toggle-btn" id="btn-today">
+                        <i class="fas fa-calendar-day"></i>
+                        <span data-i18n="today">اليوم</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- العرض الشهري -->
+            <div id="monthly-view" class="calendar-view active">
+                <div class="calendar-grid">
+                    <div class="weekdays-header" id="weekdays-header"></div>
+                    <div class="days-grid" id="days-grid"></div>
+                </div>
+                <!-- أحداث الشهر -->
+                <div class="month-events" id="month-events">
+                    <h3 data-i18n="monthEvents">مناسبات الشهر</h3>
+                    <div class="events-list" id="events-list"></div>
+                </div>
+            </div>
+
+            <!-- العرض السنوي -->
+            <div id="yearly-view" class="calendar-view">
+                <div class="yearly-grid" id="yearly-grid"></div>
+            </div>
+        </section>
+
+        <!-- ===== قسم إمساكية رمضان ===== -->
+        <section id="view-ramadan" class="view-section">
+            <div class="ramadan-header">
+                <div class="ramadan-title-section">
+                    <div class="ramadan-icon">
+                        <i class="fas fa-moon"></i>
+                    </div>
+                    <h2 data-i18n="ramadanTitle">إمساكية شهر رمضان المبارك</h2>
+                    <div class="ramadan-year">
+                        <span id="ramadan-hijri-year"></span>
+                        <span class="separator">|</span>
+                        <span id="ramadan-greg-year"></span>
+                    </div>
+                </div>
+
+                <!-- العدّادات التنازلية -->
+                <div class="countdown-section">
+                    <div class="countdown-card iftar-countdown">
+                        <div class="countdown-icon"><i class="fas fa-utensils"></i></div>
+                        <h3 data-i18n="iftarCountdown">وقت الإفطار</h3>
+                        <div class="countdown-timer" id="iftar-timer">
+                            <div class="time-unit">
+                                <span class="time-value" id="iftar-hours">00</span>
+                                <span class="time-label" data-i18n="hours">ساعة</span>
+                            </div>
+                            <div class="time-separator">:</div>
+                            <div class="time-unit">
+                                <span class="time-value" id="iftar-minutes">00</span>
+                                <span class="time-label" data-i18n="minutes">دقيقة</span>
+                            </div>
+                            <div class="time-separator">:</div>
+                            <div class="time-unit">
+                                <span class="time-value" id="iftar-seconds">00</span>
+                                <span class="time-label" data-i18n="seconds">ثانية</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="countdown-card imsak-countdown">
+                        <div class="countdown-icon"><i class="fas fa-hand-holding-water"></i></div>
+                        <h3 data-i18n="imsakCountdown">وقت الإمساك</h3>
+                        <div class="countdown-timer" id="imsak-timer">
+                            <div class="time-unit">
+                                <span class="time-value" id="imsak-hours">00</span>
+                                <span class="time-label" data-i18n="hours">ساعة</span>
+                            </div>
+                            <div class="time-separator">:</div>
+                            <div class="time-unit">
+                                <span class="time-value" id="imsak-minutes">00</span>
+                                <span class="time-label" data-i18n="minutes">دقيقة</span>
+                            </div>
+                            <div class="time-separator">:</div>
+                            <div class="time-unit">
+                                <span class="time-value" id="imsak-seconds">00</span>
+                                <span class="time-label" data-i18n="seconds">ثانية</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- زر التصدير -->
+                <button class="export-btn" id="btn-export-pdf">
+                    <i class="fas fa-file-pdf"></i>
+                    <span data-i18n="exportPDF">تصدير PDF</span>
+                </button>
+            </div>
+
+            <!-- جدول الإمساكية -->
+            <div class="imsakia-table-wrapper">
+                <table class="imsakia-table" id="imsakia-table">
+                    <thead>
+                        <tr>
+                            <th data-i18n="day">اليوم</th>
+                            <th data-i18n="date">التاريخ</th>
+                            <th data-i18n="imsak">الإمساك</th>
+                            <th data-i18n="fajr">الفجر</th>
+                            <th data-i18n="sunrise">الشروق</th>
+                            <th data-i18n="dhuhr">الظهر</th>
+                            <th data-i18n="asr">العصر</th>
+                            <th data-i18n="maghrib">المغرب</th>
+                            <th data-i18n="isha">العشاء</th>
+                        </tr>
+                    </thead>
+                    <tbody id="imsakia-body"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- ===== قسم أوقات الصلاة ===== -->
+        <section id="view-prayer" class="view-section">
+            <div class="prayer-header">
+                <h2 data-i18n="prayerTimesTitle">أوقات الصلاة اليوم</h2>
+                <p id="prayer-date-display"></p>
+                <p id="prayer-location-display"></p>
+            </div>
+            <div class="prayer-cards" id="prayer-cards"></div>
+            <div class="next-prayer-info">
+                <h3 data-i18n="nextPrayer">الصلاة القادمة</h3>
+                <div class="next-prayer-card" id="next-prayer-card">
+                    <div class="next-prayer-name" id="next-prayer-name"></div>
+                    <div class="next-prayer-time" id="next-prayer-time"></div>
+                    <div class="next-prayer-countdown" id="next-prayer-countdown"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== قسم المناسبات ===== -->
+        <section id="view-events" class="view-section">
+            <div class="events-header">
+                <h2 data-i18n="eventsTitle">المناسبات الدينية</h2>
+                <div class="events-year-nav">
+                    <button class="nav-arrow" id="prev-events-year"><i class="fas fa-chevron-right"></i></button>
+                    <span id="events-year-display"></span>
+                    <button class="nav-arrow" id="next-events-year"><i class="fas fa-chevron-left"></i></button>
+                </div>
+            </div>
+            <div class="events-timeline" id="events-timeline"></div>
+        </section>
+    </main>
+
+    <!-- نافذة الإعدادات -->
+    <div class="modal-overlay" id="settings-modal">
+        <div class="modal-content settings-modal-content">
+            <div class="modal-header">
+                <h3 data-i18n="settings">الإعدادات</h3>
+                <button class="modal-close" id="close-settings"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="modal-body">
+                <!-- معيار الحساب -->
+                <div class="setting-group">
+                    <h4 data-i18n="calcMethod">معيار الحساب</h4>
+                    <div class="method-selector">
+                        <label class="method-option active" data-method="fatimi">
+                            <input type="radio" name="calc-method" value="fatimi" checked>
+                            <div class="method-card">
+                                <div class="method-icon"><i class="fas fa-star-and-crescent"></i></div>
+                                <div class="method-info">
+                                    <strong data-i18n="fatimMethod">المعيار الفاطمي الإسماعيلي</strong>
+                                    <small data-i18n="fatimMethodDesc">التقويم والحساب الفاطمي الرسمي</small>
+                                </div>
+                                <div class="method-check"><i class="fas fa-check-circle"></i></div>
+                            </div>
+                        </label>
+                        <label class="method-option" data-method="umm-alqura">
+                            <input type="radio" name="calc-method" value="umm-alqura">
+                            <div class="method-card">
+                                <div class="method-icon"><i class="fas fa-kaaba"></i></div>
+                                <div class="method-info">
+                                    <strong data-i18n="ummAlquraMethod">تقويم أم القرى</strong>
+                                    <small data-i18n="ummAlquraMethodDesc">المعيار السعودي الرسمي</small>
+                                </div>
+                                <div class="method-check"><i class="fas fa-check-circle"></i></div>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- جمع الصلاة -->
+                <div class="setting-group">
+                    <h4 data-i18n="prayerCombining">جمع الصلوات</h4>
+                    <div class="setting-toggle">
+                        <label class="switch-label">
+                            <span data-i18n="combineDhuhrAsr">جمع الظهر مع العصر</span>
+                            <label class="switch">
+                                <input type="checkbox" id="combine-prayers" checked>
+                                <span class="slider"></span>
+                            </label>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- اختيار الموقع -->
+                <div class="setting-group">
+                    <h4 data-i18n="locationSettings">إعدادات الموقع</h4>
+                    <div class="location-settings">
+                        <div class="form-group">
+                            <label data-i18n="country">الدولة</label>
+                            <select id="country-select" class="form-select"></select>
+                        </div>
+                        <div class="form-group">
+                            <label data-i18n="city">المدينة</label>
+                            <select id="city-select" class="form-select"></select>
+                        </div>
+                        <button class="btn-detect-location" id="btn-detect-gps">
+                            <i class="fas fa-crosshairs"></i>
+                            <span data-i18n="detectGPS">تحديد تلقائي GPS</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- التوقيع -->
+    <footer class="app-footer">
+        <div class="footer-ornament"></div>
+        <div class="footer-content">
+            <p class="footer-credit">
+                <span data-i18n="designedBy">تصميم وتطوير</span>:
+                <strong>جميل داوود</strong>
+            </p>
+            <a href="https://wa.me/967735347777" class="footer-whatsapp" target="_blank" rel="noopener">
+                <i class="fab fa-whatsapp"></i>
+                <span dir="ltr">+967 735 347 777</span>
+            </a>
+        </div>
+    </footer>
+
+    <!-- المكتبات -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.1/jspdf.plugin.autotable.min.js"></script>
+
+    <!-- ملفات المشروع -->
+    <script src="js/translations.js"></script>
+    <script src="js/astronomy.js"></script>
+    <script src="js/fatimi-calendar.js"></script>
+    <script src="js/prayer-times.js"></script>
+    <script src="js/location.js"></script>
+    <script src="js/pdf-export.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
